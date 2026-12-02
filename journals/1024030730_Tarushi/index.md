@@ -9,3 +9,6 @@ Name-Tarushi
 - [Week 4: Android Application Development](week-4.md)
 - [Week 5: Camera and Face Detection Integration](week-5.md)
 - [Week 6: EAR/MAR Integration and Drowsiness Detection](week-6.md)
+- [Week 9: Audio Alert Integration](week-9.md)
+- [Week 10: Testing and Refining Audio Alerts](week-10.md)
+- [Week 11: Dashboard and Interface Refinements](week-11.md)
