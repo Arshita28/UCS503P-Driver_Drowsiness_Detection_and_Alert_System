@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.DriverDrowsinessDetection" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.DriverDrowsinessDetection" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#191C16</item>
+        <item name="android:statusBarColor">#191C16</item>
+        <item name="android:navigationBarColor">#191C16</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:colorAccent">#D6FF4B</item>
+    </style>
 </resources>

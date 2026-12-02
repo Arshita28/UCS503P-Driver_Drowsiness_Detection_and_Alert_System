@@ -1,30 +1,30 @@
-# Driver Drowsiness Detection — Android App
+# DriveAware Android
 
-Current Android source snapshot using Kotlin, Jetpack Compose, CameraX and MediaPipe Face Landmarker. Detection runs on the device; this project does not include a separate server backend.
+This is the supplied native Android app with an interface adapted from the DriveAware website.
 
-## Included functionality
-- Camera permission request and front-camera preview.
-- Rotation and mirroring of camera frames.
-- MediaPipe face landmark detection with the bundled `face_landmarker.task` model.
-- EAR and MAR calculations with on-screen readings and detection status.
-- Eye-closure detection: EAR below 0.22 for at least 1500 ms.
-- Mouth-opening/yawning detection: MAR above 0.35 for at least 1000 ms.
-- Detection state reset when no face is returned.
+## Open and run
 
-## Current limitations
-The analyzer returns an `alarmRequired` flag, but the current interface does not use it to play a sound or vibrate. Home/dashboard, history, statistics and settings screens are not implemented in this snapshot. These thresholds are implementation settings, not validated accuracy claims.
+1. Extract the ZIP completely.
+2. In Android Studio choose Open and select this folder (containing settings.gradle.kts).
+3. Allow Gradle sync. Install Android SDK 36 if prompted and let Android Studio set your local SDK path.
+4. Run the app on an Android 8.0+ device and grant camera permission.
+5. Open Dashboard, then Start monitoring. Stop & save opens the existing session summary.
 
-## Main source files
-All four files are in `app/src/main/java/com/example/driverdrowsinessdetection/`:
-- `MainActivity.kt`: permission handling, camera preview and detection display.
-- `CameraAnalyzer.kt`: camera frame preparation.
-- `FaceLandmarkerHelper.kt`: MediaPipe setup and asynchronous detection.
-- `DrowsinessAnalyzer.kt`: measurements, duration checks and detection state.
+The original camera, MediaPipe model, detection, alarms, session storage, timelines and history remain in place. This is a native Compose interface, not a WebView or a link to the hosted website.
 
-## Opening the project
-Open this `android-app` folder in Android Studio and allow Gradle to sync. Install the SDK and toolchain requested by the project, then run on a compatible Android device with a front camera and grant camera permission.
+## Interface changes
 
-The supplied build configuration specifies minimum SDK 26, compile/target SDK 37, Android Gradle Plugin 9.4.0 and CameraX 1.6.2. MediaPipe uses `latest.release`; pinning a tested version would improve repeatability. Build settings are preserved from the supplied project.
+- Charcoal backgrounds, lime primary actions and muted green text matching the website.
+- DriveAware branding, quick actions, Detection lab and framed camera panel.
+- EAR and MAR signal cards with progress indicators.
+- Consistent dark styling for summaries, session history, event rows and graphs.
+- Fixed project colours rather than Android wallpaper-dependent colours.
+- DashboardPreview is available in DashboardScreen.kt for Android Studio Preview.
 
-## Packaging notes
-Generated build/cache folders, IDE configuration and `local.properties` were excluded. Source code, resources, the model and Gradle wrapper were retained. This archive was checked for file completeness; it was not built or tested on a device during packaging.
+Detection settings are the supplied Android settings: EAR < 0.22 for 1.5 seconds and MAR > 0.35 for 1 second. They have not been changed to the website's thresholds. The app does not currently expose threshold sliders, so the design displays these settings rather than offering controls that do not change the analyzer.
+
+## Verification
+
+Source and XML checks were performed. The Android SDK and Gradle distribution are not installed in the editing environment, so compilation, emulator screenshots and a device camera test could not be completed here. Build and test in Android Studio before distributing an APK.
+
+Machine-specific local.properties, IDE metadata, Gradle caches and stale build output from the original ZIP are excluded. Android Studio regenerates these as needed.
