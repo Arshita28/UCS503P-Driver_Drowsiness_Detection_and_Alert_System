@@ -1,0 +1,519 @@
+\documentclass{tietreport}
+\hypersetup{hidelinks}
+\usepackage{graphicx,float,booktabs,array,amsmath,amssymb,enumitem,tabularx,longtable,url}
+\usepackage[date=year,style=alphabetic,backend=biber,sorting=nty,maxnames=5,minnames=3,maxalphanames=4,minalphanames=3,backref=true,doi=false,isbn=false,url=false,eprint=false]{biblatex}
+\addbibresource{references.bib}
+\newcommand{\ProjectFigure}[4]{%
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{assets/#1}
+{\includegraphics[width=#2\textwidth]{assets/#1}}
+{\fbox{\parbox{0.82\textwidth}{\centering
+Diagram file not found: \texttt{\detokenize{#1}}}}}
+\caption{#3}
+\label{#4}
+\end{figure}
+}
+
+\TitlePageHeader{UCS503 -- Software Engineering}
+\ProjectTitle{Driver Drowsiness Detection and Alert System}
+\ProjectSubTitle{Final Project Report}
+\author{\texttt{1024030725} Arshita Gupta\\
+\texttt{1024030730} Tarushi Goyal\\
+\texttt{1024030746} Chahana Goyal}
+\TitlePageSubText{Group: \texttt{3C53} -- BE Third Year, Computer Engineering}
+\AdvisorName{Dr. Paramveer Sidhu}
+\TitlePageFooterText{{\large Final Evaluation\\[0.2cm]\bfseries Computer Science and Engineering Department}\\[0.15cm]
+Thapar Institute of Engineering and Technology, Patiala}
+\setlength{\intextsep}{8pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\floatsep}{8pt}
+\setlength{\abovecaptionskip}{5pt}
+\setlength{\belowcaptionskip}{0pt}
+\begin{document}
+\maketitle
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ============================================================
+\chapter{Introduction}
+% ============================================================
+\section{Background and Context}
+Driver fatigue can reduce attention and reaction time and may increase the
+risk of road accidents. Prolonged eye closure and repeated yawning are
+observable signs that may indicate tiredness. Detecting these signs can
+help make a driver aware that they may need to stop and rest.
+
+The \textit{Driver Drowsiness Detection and Alert System} is an Android
+application that uses the device's front-facing camera to analyse facial
+landmarks. It calculates the Eye Aspect Ratio (EAR) and Mouth Aspect Ratio
+(MAR), then applies time-based thresholds to identify prolonged eye
+closure and yawning.
+
+The application is implemented in Kotlin using Android Studio, Jetpack
+Compose, CameraX, and MediaPipe Face Landmarker. It provides a live
+monitoring dashboard, audio warning tones, session summaries, and a history
+of previously saved monitoring sessions. Session information is stored
+locally on the device. The application does not save monitoring video.
+
+\section{Problem Statement}
+Drivers may not always recognise early signs of fatigue, particularly
+during long journeys or monotonous driving conditions. A system that
+observes eye closure and mouth opening can provide an additional indication
+of possible drowsiness.
+
+The engineering problem is to capture camera frames, detect facial
+landmarks, calculate eye and mouth ratios, classify sustained conditions,
+and notify the user. The system must also present its results in a form
+that can be understood by an ordinary user and allow review of recorded
+events after a monitoring session.
+
+\section{Project Objectives}
+The objectives of the completed project are:
+\begin{enumerate}[label=\arabic*.]
+\item Develop a native Android application for driver drowsiness monitoring.
+\item Capture frames from the front-facing camera using CameraX.
+\item Detect facial landmarks using MediaPipe Face Landmarker.
+\item Calculate EAR and MAR from facial landmarks.
+\item Identify prolonged eye closure and sustained mouth opening using
+      threshold- and duration-based logic.
+\item Display the current monitoring state and measurements on a live dashboard.
+\item Generate different audio warning tones for drowsiness and yawning events.
+\item Record event counts, timestamps, session duration, and sampled readings.
+\item Save completed sessions locally and allow users to review past sessions.
+\item Present session information through readable metrics, event history,
+      and recorded readings.
+\end{enumerate}
+
+\section{Project Scope}
+The project focuses on a camera-based Android implementation that runs on
+a compatible Android device. It includes face landmark detection, EAR/MAR
+analysis, event detection, audio alerts, and local session history.
+
+The system is an academic prototype. It does not establish that a driver
+is medically drowsy, does not replace safe driving practices, and is not
+a certified automotive safety system. Its output depends on camera
+placement, lighting, face visibility, and configured thresholds.
+
+% ============================================================
+\chapter{Requirements and System Design}
+% ============================================================
+\section{Functional Requirements}
+\begin{longtable}{p{0.15\textwidth} p{0.75\textwidth}}
+\caption{Functional requirements}\\
+\toprule
+\textbf{ID} & \textbf{Requirement}\\\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requirement}\\\midrule
+\endhead
+FR-01 & Request camera permission before monitoring.\\
+FR-02 & Capture frames from the front-facing camera.\\
+FR-03 & Detect facial landmarks using MediaPipe.\\
+FR-04 & Calculate EAR and MAR from facial landmarks.\\
+FR-05 & Identify sustained eye closure and yawning.\\
+FR-06 & Display current status and monitoring duration.\\
+FR-07 & Play an audio warning for a newly detected drowsiness or yawning event.\\
+FR-08 & Count detected drowsiness and yawning events.\\
+FR-09 & Display a summary when monitoring is stopped.\\
+FR-10 & Save session information locally and provide access to past sessions.\\
+FR-11 & Release camera and audio resources when no longer required.\\
+\bottomrule
+\end{longtable}
+
+\section{Non-Functional Requirements}
+\begin{itemize}
+\item \textbf{Usability:} Use clear labels and understandable status messages.
+\item \textbf{Responsiveness:} Process recent camera frames without building
+      an unnecessary backlog.
+\item \textbf{Reliability:} Handle denied camera permission, unavailable
+      face landmarks, and session-saving errors.
+\item \textbf{Privacy:} Store session information locally and do not save
+      raw monitoring video.
+\item \textbf{Maintainability:} Separate camera processing, landmark
+      detection, analysis, alerting, and session data into components.
+\end{itemize}
+
+\section{System Architecture}
+The application follows a pipeline-based architecture. CameraX supplies
+frames to the camera analysis component. Frames are prepared and passed to
+MediaPipe Face Landmarker. The resulting facial landmarks are analysed to
+calculate EAR and MAR. The analyzer classifies sustained eye closure and
+mouth opening. The activity updates the dashboard, triggers audio alerts
+for newly detected events, and records session information. At the end of
+a session, data is saved locally and displayed in the summary and history
+screens.
+
+\ProjectFigure{system_architecture_diagram.png}{0.88}
+{System architecture of the Driver Drowsiness Detection and Alert System}
+{fig:system-architecture}
+
+\section{Use Case Overview}
+The primary actor is the driver or application user. The user can grant
+camera permission, start monitoring, observe the live dashboard, stop
+monitoring, view a session summary, and open past sessions. During
+monitoring, the application analyses facial landmarks and generates audio
+alerts when configured event conditions are met.
+
+\ProjectFigure{use_case_diagram.png}{0.82}{Use case diagram of the application}{fig:use-case}
+
+\section{Workflow and Data Flow}
+The workflow begins when the user taps \textit{Start Monitoring}. After
+permission is available, the application starts the front camera and
+submits frames for analysis. If a face is detected, EAR and MAR are
+calculated and checked against configured thresholds. When a new
+drowsiness or yawning event begins, the application plays the corresponding
+warning tone and records a timestamped event. Sampled readings and session
+statistics are updated while monitoring continues.
+
+When the user taps \textit{Stop Monitoring}, the camera pipeline is
+stopped, the session end time and duration are recorded, and the session
+is saved. The application then displays the session summary.
+
+\ProjectFigure{swimlane_diagram.png}{0.92}{Swimlane diagram of the monitoring workflow}{fig:swimlane}
+\ProjectFigure{context_diagram.png}{0.82}{Context diagram of the system}{fig:context}
+\ProjectFigure{level1dfd.png}{0.90}{Level 1 data flow diagram}{fig:dfd-level1}
+\ProjectFigure{level2dfd.png}{0.90}{Level 2 data flow diagram}{fig:dfd-level2}
+
+\section{Sequence and Class Design}
+The sequence diagram represents the interaction between the user
+interface, CameraX, the camera analyzer, MediaPipe, the drowsiness
+analyzer, and the session and alert components. The class diagram presents
+the main software components and their responsibilities.
+
+\ProjectFigure{sequence_diagram.png}{0.90}{Sequence diagram of a monitoring session}{fig:sequence}
+\ProjectFigure{class_diagram.png}{0.90}{Class diagram of the application}{fig:class-diagram}
+
+% ============================================================
+\chapter{Technologies and Implementation}
+% ============================================================
+\section{Technology Stack}
+\begin{table}[H]
+\centering
+\caption{Technologies used in the project}
+\begin{tabularx}{\textwidth}{p{0.28\textwidth} X}
+\toprule
+\textbf{Technology} & \textbf{Purpose}\\\midrule
+Kotlin & Main programming language for Android development.\\
+Android Studio & Environment used to build, run, debug, and test the app.\\
+Jetpack Compose & Declarative toolkit for dashboard, navigation, and summary UI.\\
+CameraX & Front-camera preview and image analysis.\\
+MediaPipe Face Landmarker & Facial landmark detection from camera frames.\\
+Gradle & Project configuration, dependency management, and builds.\\
+Android ToneGenerator & Generates built-in warning tones for detected events.\\
+JSON and app-private storage & Persists session data locally on the device.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Application Components}
+The implementation is divided into the following components:
+\begin{itemize}
+\item \texttt{MainActivity.kt}: Controls application state, camera lifecycle,
+      event transitions, session timing, alert triggering, persistence
+      coordination, and navigation.
+\item \texttt{DashboardScreen.kt}: Implements the Compose interface,
+      including live monitoring information, event counts, summary, recorded
+      readings, and past sessions.
+\item \texttt{CameraAnalyzer.kt}: Receives CameraX frames, converts and
+      adjusts them for analysis, and submits them to MediaPipe.
+\item \texttt{FaceLandmarkerHelper.kt}: Configures MediaPipe Face Landmarker
+      in live-stream mode and returns results through callbacks.
+\item \texttt{DrowsinessAnalyzer.kt}: Calculates EAR and MAR and applies
+      duration-based classification rules.
+\item \texttt{AlertManager.kt}: Generates warning tones and releases the
+      audio resource when the activity is destroyed.
+\item \texttt{SessionData.kt}: Defines data structures for session details,
+      sampled readings, and timestamped alert events.
+\end{itemize}
+
+\section{Camera Capture and Frame Processing}
+CameraX is configured to use the front-facing camera with Preview and
+ImageAnalysis use cases. The image analysis pipeline uses
+\texttt{STRATEGY\_KEEP\_ONLY\_LATEST}, prioritising recent frames instead
+of processing a long queue of outdated frames.
+
+The camera analyzer converts each incoming image into a bitmap, applies
+rotation and mirroring as required, and creates a MediaPipe image for
+asynchronous detection. The image proxy is closed after processing so the
+camera pipeline can continue receiving frames. Camera resources are
+unbound when monitoring ends.
+
+\section{Facial Landmark Detection}
+MediaPipe Face Landmarker is used to identify facial landmarks. The helper
+is configured for live-stream processing and returns detection results
+through a callback. When no face landmarks are available, the analyzer is
+reset and the dashboard displays an appropriate no-face status rather than
+using invalid measurements. The detected landmarks provide the coordinates
+needed to calculate the eye and mouth ratios.
+
+\section{Eye Aspect Ratio (EAR)}
+EAR estimates whether the eyes are open or closed. It compares vertical
+distances between selected eye landmarks with the horizontal distance
+across the eye. Its general equation is:
+\[
+\mathrm{EAR} =
+\frac{d(p_2,p_6)+d(p_3,p_5)}
+     {2d(p_1,p_4)}
+\]
+where \(d(p_i,p_j)\) represents the Euclidean distance between two facial
+landmark points. A lower EAR indicates a smaller eye opening.
+
+The implemented analyzer uses an EAR threshold of \(0.22\). When EAR
+remains below this threshold for approximately \(1.5\) seconds, the
+application classifies the condition as drowsiness. A shorter closure can
+be represented as an eye-closed state before the sustained threshold is
+reached.
+
+\section{Mouth Aspect Ratio (MAR)}
+MAR estimates mouth opening by comparing vertical mouth distances with
+horizontal mouth width. Its general form is:
+\[
+\mathrm{MAR} =
+\frac{\text{vertical mouth distance}}
+     {\text{horizontal mouth distance}}
+\]
+A larger MAR indicates a wider mouth opening. The implemented analyzer
+uses a MAR threshold of \(0.35\). If the mouth remains above this threshold
+for approximately \(1\) second, the application classifies the condition
+as yawning.
+
+EAR and MAR thresholds are prototype values. They are not universal
+medical thresholds and may require adjustment for different users, camera
+positions, and lighting conditions.
+
+\section{Duration-Based Event Detection}
+The application does not treat every individual low EAR or high MAR
+reading as a separate event. It checks whether the condition remains active
+for the configured duration. Event transitions are used to avoid
+repeatedly recording or playing an alert for every frame while the same
+condition continues.
+
+When a new drowsiness or yawning event is detected, the application:
+\begin{enumerate}
+\item Updates the corresponding event counter.
+\item Adds a timestamped event to the session's alert history.
+\item Triggers the corresponding audio warning tone.
+\item Updates the current monitoring state displayed on the dashboard.
+\end{enumerate}
+
+\section{Audio Alert Mechanism}
+The audio alert mechanism uses Android's \texttt{ToneGenerator} API and is
+encapsulated in \texttt{AlertManager.kt}. Separate methods generate
+different built-in warning tones for drowsiness and yawning events.
+
+A tone is played when a new drowsiness event or yawning event is detected.
+The application tracks the previous event state so that the same continuous
+condition does not trigger a new alert on every processed frame. The audio
+resource is released when the activity is destroyed.
+
+% ------------------------------------------------
+\section{Dashboard and User Interface}
+
+The application provides a user-friendly dashboard for
+real-time driver monitoring. It displays the live camera
+feed, facial measurements such as Eye Aspect Ratio (EAR)
+and Mouth Aspect Ratio (MAR), current driver status,
+monitoring duration, and detected drowsiness and yawning
+events. The interface also provides controls to start and
+stop monitoring.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.48\textwidth,
+    height=0.65\textheight,keepaspectratio]
+    {assets/dashboard_live_1.png}
+    \hfill
+    \includegraphics[width=0.48\textwidth,
+    height=0.65\textheight,keepaspectratio]
+    {assets/dashboard_live_2.png}
+    \caption{Live monitoring dashboard and user interface.}
+    \label{fig:dashboard}
+\end{figure}
+
+% ------------------------------------------------
+
+\clearpage
+\section{Session Recording and Local Storage}
+
+The application records completed monitoring sessions
+locally on the device. The past sessions screen displays
+the date, duration, drowsiness events, and yawning events
+for each recorded session. Users can select any session
+to view its detailed summary, including total monitoring
+time, longest observed eye closure, event timeline, and
+timestamped alert history.
+
+% First two screenshots
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.43\textwidth,
+        height=0.48\textheight,
+        keepaspectratio
+    ]{assets/past_sessions.png}
+    \hfill
+    \includegraphics[
+        width=0.43\textwidth,
+        height=0.48\textheight,
+        keepaspectratio
+    ]{assets/session_summary_1.png}
+
+    \caption{Past sessions and session summary screens.}
+    \label{fig:session-recording}
+\end{figure}
+
+% Third screenshot on the next page
+\clearpage
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=0.42\textwidth,
+        height=0.78\textheight,
+        keepaspectratio
+    ]{assets/session_summary_2.png}
+
+    \caption{Session activity timeline and detailed alert history.}
+    \label{fig:alert-history}
+\end{figure}
+\clearpage
+
+% ============================================================
+\chapter{Testing and Results}
+% ============================================================
+\section{Testing Approach}
+Functional testing focused on the main user flows and implemented modules:
+starting a monitoring session, processing camera frames, displaying
+analysis results, triggering event alerts, stopping monitoring, and
+presenting saved session information.
+
+\begin{longtable}{p{0.09\textwidth} p{0.34\textwidth} p{0.39\textwidth} p{0.10\textwidth}}
+\caption{Functional test cases}\\
+\toprule
+\textbf{ID} & \textbf{Test case} & \textbf{Expected result} & \textbf{Status}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Test case} & \textbf{Expected result} & \textbf{Status}\\
+\midrule
+\endhead
+TC-01 & Launch the application. & Dashboard opens with monitoring controls. & Verified\\
+TC-02 & Start monitoring with camera permission. & Front camera starts and live interface appears. & Verified\\
+TC-03 & Deny camera permission. & Permission denial is handled without starting the camera. & Verified\\
+TC-04 & Present a visible face. & MediaPipe processes frames and returns landmarks. & Verified\\
+TC-05 & Keep eyes closed beyond the configured duration. & Drowsiness state and event are recorded. & Verified\\
+TC-06 & Keep mouth open beyond the configured duration. & Yawning event is identified and recorded. & Verified\\
+TC-07 & Trigger a new drowsiness or yawning event. & Corresponding warning tone is played. & Verified\\
+TC-08 & Keep the same condition active. & No new event is generated for every frame of the same continuous condition. & Verified\\
+TC-09 & Stop monitoring. & Camera stops and session summary is displayed. & Verified\\
+TC-10 & Open past sessions. & Previously saved sessions are listed. & Verified\\
+TC-11 & Reopen a saved session. & Saved duration, counts, readings, and event history are displayed. & Verified\\
+\bottomrule
+\end{longtable}
+
+\section{Observed Application Output}
+The application provides two main views:
+\begin{enumerate}
+\item \textbf{Live dashboard:} Displays camera state, current
+      classification, session duration, EAR/MAR readings, and event
+      counters while monitoring is active.
+\item \textbf{Session summary:} Displays the completed session's duration,
+      drowsiness and yawning counts, longest eye closure, recorded readings,
+      and timestamped event history.
+\end{enumerate}
+
+The summary allows users to review events after the camera has been turned
+off. The history interface provides access to previously saved sessions.
+
+\section{Interpretation of Results}
+The completed implementation demonstrates an end-to-end workflow
+connecting camera capture, facial landmark detection, EAR/MAR analysis,
+duration-based event classification, audio alerts, and local session
+recording.
+
+Event counts and recorded readings are useful for reviewing a session.
+However, they should not be interpreted as a medical assessment or proof
+that the system can identify every drowsiness condition. Quantitative
+accuracy, precision, recall, false-alarm rate, and processing frame-rate
+values are not claimed because no controlled numerical evaluation results
+were supplied for this report.
+
+\section{Limitations}
+\begin{itemize}
+\item Detection depends on adequate lighting and a camera position that
+      allows the face and relevant landmarks to be detected.
+\item Glasses, head movement, partial face visibility, and camera quality
+      may affect landmark detection.
+\item Fixed EAR and MAR thresholds may not work equally well for every user.
+\item Eye closure and yawning are indicators, not definitive proof of
+      driver fatigue.
+\item The application is an academic prototype and is not certified as a
+      vehicle safety device.
+\item Quantitative performance measures require a larger, labelled, and
+      repeatable evaluation.
+\end{itemize}
+
+% ============================================================
+\chapter{Conclusion and Future Scope}
+% ============================================================
+\section{Conclusion}
+The Driver Drowsiness Detection and Alert System was developed as a native
+Android application using Kotlin, Jetpack Compose, CameraX, and MediaPipe
+Face Landmarker. The application captures frames from the front-facing
+camera, detects facial landmarks, calculates EAR and MAR, and applies
+duration-based rules to identify prolonged eye closure and yawning.
+
+The completed application includes a live dashboard, distinct audio
+warning tones for newly detected drowsiness and yawning events, event
+counters, session summaries, and a past-sessions view. Session details and
+sampled readings are stored locally on the device, allowing users to review
+previous monitoring sessions without storing raw video.
+
+The project combines camera processing, computer-vision-based landmark
+analysis, threshold-based classification, Android user-interface
+development, audio feedback, and local data persistence in one application.
+It fulfils the main functional goals of the academic project while leaving
+scope for further evaluation and improvement.
+
+\section{Key Contributions}
+\begin{itemize}
+\item Integrated CameraX with MediaPipe Face Landmarker for facial landmark
+      processing.
+\item Implemented EAR and MAR calculations using facial landmark coordinates.
+\item Added duration-based detection for prolonged eye closure and yawning.
+\item Implemented separate audio warning tones for drowsiness and yawning.
+\item Developed a dashboard and session summary using Jetpack Compose.
+\item Added local session persistence and a past-sessions interface.
+\item Recorded event timestamps, event counts, session duration, and sampled
+      EAR/MAR readings for later review.
+\end{itemize}
+
+\section{Future Scope}
+\begin{enumerate}
+\item \textbf{Personalised calibration:} Adapt EAR and MAR thresholds to
+      individual facial characteristics.
+\item \textbf{Improved classification:} Explore additional facial cues,
+      temporal smoothing, or machine-learning models to reduce
+      misclassification.
+\item \textbf{Expanded evaluation:} Test with a larger and more diverse set
+      of users, lighting conditions, and camera positions.
+\item \textbf{Quantitative performance analysis:} Measure precision, recall,
+      false-alarm rate, processing frame rate, and alert latency using a
+      labelled test procedure.
+\item \textbf{User-configurable alerts:} Explore alert volume, vibration,
+      and notification preferences.
+\item \textbf{Long-term summaries:} Add trend visualisations across multiple
+      saved sessions if required by future project scope.
+\end{enumerate}
+
+\section{Final Remarks}
+This project demonstrates how a smartphone camera and on-device
+computer-vision components can be combined to build an accessible
+drowsiness-monitoring prototype. It provides real-time indicators and
+audio feedback, along with a record of detected events for later review.
+Further validation is necessary before the system can be considered for
+real-world safety-critical use.
+
+\printbibliography[heading=bibintoc]
+\end{document}
