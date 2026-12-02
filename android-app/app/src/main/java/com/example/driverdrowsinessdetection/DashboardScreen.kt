@@ -1,6 +1,9 @@
 
 package com.example.driverdrowsinessdetection
 
+import androidx.compose.foundation.border
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,12 +22,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private val Teal = Color(0xFF007F78)
-private val Orange = Color(0xFFD16A21)
-private val LightBackground = Color(0xFFF3F7F8)
-private val MutedText = Color(0xFF657078)
-private val DrowsyColor = Color(0xFFC62828)
-private val AwakeColor = Color(0xFF16845B)
+private val Teal = Color(0xFFD6FF4B)
+private val Orange = Color(0xFFEAB56B)
+private val LightBackground = Color(0xFF191C16)
+private val MutedText = Color(0xFFABB69A)
+private val DrowsyColor = Color(0xFFFF896C)
+private val AwakeColor = Color(0xFFC4DF9B)
 
 private fun stamp(time: Long): String {
     return SimpleDateFormat(
@@ -80,7 +83,7 @@ fun DashboardScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        "DRIVER MONITOR",
+                        "◎  DriveAware   LAB",
                         color = Teal,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold
@@ -90,7 +93,7 @@ fun DashboardScreen(
                         when (page) {
                             "Summary" -> "Session summary"
                             "History" -> "Past sessions"
-                            else -> "Live dashboard"
+                            else -> "Driver dashboard"
                         },
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold
@@ -100,7 +103,7 @@ fun DashboardScreen(
                         when (page) {
                             "Summary" -> "Here is how your monitoring session went."
                             "History" -> "Review your previous monitoring sessions."
-                            else -> "Stay aware. Monitor your driving."
+                            else -> "Live detection. Clear signals. Immediate alerts."
                         },
                         color = MutedText,
                         style = MaterialTheme.typography.bodyMedium
@@ -108,65 +111,67 @@ fun DashboardScreen(
                 }
             }
 
-            // NAVIGATION
+            // Mobile navigation keeps the website's selected lime treatment.
             item {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { onPage("Dashboard") },
-                        enabled = page != "Dashboard" && !running
-                    ) {
-                        Text("Dashboard")
-                    }
-
-                    OutlinedButton(
-                        onClick = { onPage("History") },
-                        enabled = page != "History" && !running
-                    ) {
-                        Text("Past sessions")
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    for ((route, label) in listOf("Dashboard" to "Dashboard", "History" to "Past sessions")) {
+                        if (page == route) {
+                            Button(onClick = {}, enabled = true) { Text(label) }
+                        } else {
+                            OutlinedButton(onClick = { onPage(route) }, enabled = !running) { Text(label) }
+                        }
                     }
                 }
             }
 
-            // LIVE DASHBOARD
             if (page == "Dashboard") {
-
-                if (running) {
-                    item {
-                        camera(
-                            Modifier
-                                .fillMaxWidth()
-                                .height(260.dp)
-                        )
-                    }
-                } else {
-                    item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(
-                                containerColor = Color.White
-                            )
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(20.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    "Ready to monitor?",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                Text(
-                                    "Start monitoring to check for signs of drowsiness and yawning.",
-                                    color = MutedText
-                                )
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF25291F)),
+                        shape = RoundedCornerShape(20.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text("Quick actions", fontWeight = FontWeight.SemiBold)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Button(onClick = if (running) onStop else onStart, modifier = Modifier.weight(1f)) {
+                                    Text(if (running) "Stop & save" else "Start monitoring")
+                                }
+                                OutlinedButton(onClick = { onPage("History") }, enabled = !running,
+                                    modifier = Modifier.weight(1f)) { Text("Past sessions") }
                             }
                         }
                     }
                 }
-
+                item {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Text("Detection lab", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                        Text(if (running) "LIVE CAMERA" else "CAMERA OFF", color = Teal,
+                            style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                item {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+                        .border(1.dp, if (result?.alarmRequired == true && running) DrowsyColor else Color(0xFF39412E), RoundedCornerShape(20.dp))
+                        .background(Color(0xFF25291F)).padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text("Live camera & facial landmarks", fontWeight = FontWeight.SemiBold)
+                        if (running) {
+                            camera(Modifier.fillMaxWidth().height(290.dp).clip(RoundedCornerShape(12.dp)))
+                        } else {
+                            Column(Modifier.fillMaxWidth().height(235.dp).clip(RoundedCornerShape(12.dp))
+                                .background(Color(0xFF10170E)), horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center) {
+                                Text("◎", color = Teal, style = MaterialTheme.typography.displayLarge)
+                                Spacer(Modifier.height(12.dp))
+                                Text("Ready to monitor", fontWeight = FontWeight.SemiBold)
+                                Text("Start monitoring to activate your camera", color = MutedText,
+                                    style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                        Text("Camera processing stays on your phone", color = MutedText,
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+                item { AwarenessSignals(if (running) result else null) }
                 item {
                     StatusCard(
                         running = running,
@@ -220,38 +225,6 @@ fun DashboardScreen(
                 if (running) {
 
                     item {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                "Current readings",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                Metric(
-                                    "Eye movement reading",
-                                    result?.ear?.let {
-                                        "%.3f".format(it)
-                                    } ?: "—",
-                                    Modifier.weight(1f)
-                                )
-
-                                Metric(
-                                    "Mouth movement reading",
-                                    result?.mar?.let {
-                                        "%.3f".format(it)
-                                    } ?: "—",
-                                    Modifier.weight(1f)
-                                )
-                            }
-                        }
-                    }
-
-                    item {
                         Text(
                             "Recent alerts",
                             style = MaterialTheme.typography.titleMedium,
@@ -293,7 +266,7 @@ fun DashboardScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = Color.White
+                            containerColor = Color(0xFF25291F)
                         )
                     ) {
                         Column(
@@ -401,7 +374,7 @@ fun DashboardScreen(
                                 showTechnical = !showTechnical
                             },
                         colors = CardDefaults.cardColors(
-                            containerColor = Color.White
+                            containerColor = Color(0xFF25291F)
                         )
                     ) {
                         Column(
@@ -469,7 +442,7 @@ fun DashboardScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = Color.White
+                            containerColor = Color(0xFF25291F)
                         )
                     ) {
                         Column(
@@ -567,7 +540,7 @@ private fun StatusCard(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Color(0xFF25291F)
         ),
         shape = RoundedCornerShape(20.dp)
     ) {
@@ -614,7 +587,7 @@ private fun SummaryStatus(session: SessionData) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Color(0xFF25291F)
         )
     ) {
         Column(
@@ -646,7 +619,7 @@ private fun Metric(
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Color(0xFF25291F)
         ),
         shape = RoundedCornerShape(18.dp)
     ) {
@@ -699,7 +672,7 @@ private fun EventRow(event: AlertEvent) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Color(0xFF25291F)
         )
     ) {
         Row(
@@ -742,7 +715,7 @@ private fun ActivityTimeline(session: SessionData) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Color(0xFF25291F)
         ),
         shape = RoundedCornerShape(18.dp)
     ) {
@@ -781,14 +754,14 @@ private fun ActivityTimeline(session: SessionData) {
                     val secondTrack = 60.dp.toPx()
 
                     drawLine(
-                        Color.LightGray,
+                        Color(0xFF414B33),
                         Offset(left, firstTrack),
                         Offset(right, firstTrack),
                         strokeWidth = 4.dp.toPx()
                     )
 
                     drawLine(
-                        Color.LightGray,
+                        Color(0xFF414B33),
                         Offset(left, secondTrack),
                         Offset(right, secondTrack),
                         strokeWidth = 4.dp.toPx()
@@ -860,7 +833,7 @@ private fun ReadingGraph(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = Color.White
+            containerColor = Color(0xFF25291F)
         )
     ) {
         Column(
@@ -898,13 +871,13 @@ private fun ReadingGraph(
                     Modifier
                         .fillMaxWidth()
                         .height(150.dp)
-                        .background(Color(0xFFFAFAFA))
+                        .background(Color(0xFF1C2116))
                 ) {
                     for (i in 0..4) {
                         val y = size.height * i / 4
 
                         drawLine(
-                            Color.LightGray,
+                            Color(0xFF414B33),
                             Offset(0f, y),
                             Offset(size.width, y),
                             1f
@@ -954,5 +927,49 @@ private fun ReadingGraph(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AwarenessSignals(result: DrowsinessResult?) {
+    Card(modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF25291F)),
+        shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            Text("Awareness signals", style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold)
+            SignalReading("Eye aspect ratio", "EAR", result?.ear, "Eye closure threshold < 0.22", 0.5f)
+            HorizontalDivider(color = Color(0xFF39412E))
+            SignalReading("Mouth aspect ratio", "MAR", result?.mar, "Yawn threshold > 0.35", 1f)
+            Text("Face the camera in good lighting. Eye closure must persist for 1.5 seconds; mouth opening for 1 second.",
+                color = MutedText, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun SignalReading(label: String, abbreviation: String, value: Float?, hint: String, maximum: Float) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, color = MutedText, style = MaterialTheme.typography.bodyMedium)
+            Text(abbreviation, color = Teal, style = MaterialTheme.typography.labelMedium)
+        }
+        Text(value?.let { "%.2f".format(it) } ?: "—",
+            style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Medium)
+        Canvas(Modifier.fillMaxWidth().height(5.dp)) {
+            drawLine(Color(0xFF414B33), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), size.height)
+            val fraction = ((value ?: 0f) / maximum).coerceIn(0f, 1f)
+            if (fraction > 0f) drawLine(Teal, Offset(0f, size.height / 2), Offset(size.width * fraction, size.height / 2), size.height)
+        }
+        Text(hint, color = MutedText, style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true, widthDp = 412, heightDp = 915)
+@Composable
+private fun DriveAwareDashboardPreview() {
+    com.example.driverdrowsinessdetection.ui.theme.DriverDrowsinessDetectionTheme {
+        DashboardScreen("Dashboard", false, SessionData(), null, emptyList(), null,
+            "Ready to monitor", "", {}, {}, {}, {}, {})
     }
 }
